@@ -85,3 +85,15 @@ imports: [
   ),
 ],
 ```
+# Setup Glitcheroo deployment of API
+1. Create glitch project
+2. In glitch project, open the console and enter the following command
+```console
+$ npx glitcheroo setup-target
+```
+3. Copy the git repository url of the glitch project to the clipboard.
+4. In the local API folder, run the following command
+```console
+C:\...\jnmgb\api>npx glitcheroo deploy
+```
+5. Paste the git url when prompted.
