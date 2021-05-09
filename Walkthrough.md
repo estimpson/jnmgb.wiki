@@ -12,7 +12,7 @@ git clone https://githib.com/estimpson/jnmgb
 cd jnmgb
 nest new api
 ```
-Note that `nest new` creates target as a git repository.
+> Note that `nest new` creates target as a git repository.
 6. Set the remote for `api` to GitHub repository for the node portion (jnmg).
 ```
 cd api
@@ -23,7 +23,7 @@ git add -A
 git commit -m "nest new"
 git push
 ```
-7. Add submodule `api` to the master repository
+7. Add submodule `api` to the master repository.
 ```
 cd ..\
 git submodule add https://github.com/estimpson/jnmg api
@@ -46,7 +46,7 @@ git add -A
 git commit -m "dotnet new blazorwasm"
 git push
 ```
-10 Add submodule `client` to the master repository
+10. Add submodule `client` to the master repository.
 ```
 cd ..\
 git submodule add https://github.com/estimpson/jnmgb-wasm client
