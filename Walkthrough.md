@@ -97,3 +97,124 @@ $ npx glitcheroo setup-target
 C:\...\jnmgb\api>npx glitcheroo deploy
 ```
 5. Paste the git url when prompted.
+
+# Define base `User` module and authentication service.
+1. Create `User` module.
+```console
+C:\...\jnmgb\api\app\nest g module user
+```
+2. Define `User`, `UserDocument`, and `UserSchema` in `C:\...\jnmgb\api\app\user\entities.
+```ts
+// user.model.ts
+
+import { Prop, Schema, SchemaFactory } from '@nestjs/mongoose';
+import { Document, Schema as MongooseSchema } from 'mongoose';
+
+@Schema()
+export class User {
+  _id: MongooseSchema.Types.ObjectId;
+
+  @Prop()
+  name: string;
+
+  @Prop()
+  email: string;
+
+  @Prop()
+  password: string;
+
+  @Prop()
+  roles: [string];
+}
+
+export type UserDocument = User & Document;
+
+export const UserSchema = SchemaFactory.createForClass(User);
+```
+3. Create `User` service.
+```console
+C:\...\jnmgb\api\app\user\nest g service user --flat
+```
+4. Create DTOs for passing data to `User` service in `C:\...\jnmgb\api\app\user\dto`.
+```ts
+// user.dto.ts
+
+// data required for login
+export class LoginUserDto {
+  email: string;
+  password: string;
+}
+
+// data required to create new user
+export class CreateUserDto {
+  name: string;
+  email: string;
+  password: string;
+}
+
+// data required to change a user's password
+export class UpdatePasswordUserDto {
+  email: string;
+  password: string;
+}
+```
+5. Define stubs for `User` service functionality.
+```ts
+// user.service.ts
+
+import { Injectable } from '@nestjs/common';
+import { InjectModel } from '@nestjs/mongoose';
+import { Model } from 'mongoose';
+import {
+  CreateUserDto,
+  LoginUserDto,
+  UpdatePasswordUserDto,
+} from './dto/user.dto';
+import { User, UserDocument } from './entities/user.model';
+
+@Injectable()
+export class UserService {
+  constructor(@InjectModel(User.name) private userModel: Model<UserDocument>) {}
+
+  // Register a new user
+  register(payload: CreateUserDto): User {
+    return null;
+  }
+
+  // Log in with credentials
+  login(payload: LoginUserDto): { success: boolean; message: string } {
+    return { success: false, message: 'Not yet implemented' };
+  }
+
+  // Reset a password
+  resetPassword(
+    payload: UpdatePasswordUserDto,
+  ): { success: boolean; message: string } {
+    return { success: false, message: 'Not yet implemented' };
+  }
+}
+```
+6. Import the Mongoose `User` model to the `User` module.
+```ts
+// user.module.ts
+
+import { Module } from '@nestjs/common';
+import { MongooseModule } from '@nestjs/mongoose';
+import { User, UserSchema } from './entities/user.model';
+import { UserService } from './user.service';
+
+@Module({
+  imports: [
+    MongooseModule.forFeature([{ name: User.name, schema: UserSchema }]),
+  ],
+  providers: [UserService],
+})
+export class UserModule {}
+```
+
+# Begin unit testing
+1. Add testing framework support
+```console
+npm i --save-dev @nestjs/testing
+```
+
