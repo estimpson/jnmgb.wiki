@@ -177,13 +177,65 @@ export class UserService {
   constructor(@InjectModel(User.name) private userModel: Model<UserDocument>) {}
 
   // Register a new user
-  register(payload: CreateUserDto): User {
-    return null;
+  register(
+    payload: CreateUserDto,
+  ): { success: boolean; message: string; user: User } {
+    if (!payload) {
+      return {
+        success: false,
+        message: `User credentials required to create a login`,
+        user: null,
+      };
+    }
+    if (!payload.name) {
+      return {
+        success: false,
+        message: `User's name is required to create a login`,
+        user: null,
+      };
+    }
+    if (!payload.email) {
+      return {
+        success: false,
+        message: `User's email is required to create a login`,
+        user: null,
+      };
+    }
+    if (!payload.password) {
+      return {
+        success: false,
+        message: `User's password is required to create a login`,
+        user: null,
+      };
+    }
+    return {
+      success: true,
+      message: '(Maybe okay) Not yet implemented',
+      user: {
+        _id: null,
+        name: payload.name,
+        email: payload.email,
+        password: 'omitted',
+        roles: null,
+      },
+    };
   }
 
   // Log in with credentials
   login(payload: LoginUserDto): { success: boolean; message: string } {
-    return { success: false, message: 'Not yet implemented' };
+    if (!payload) {
+      return { success: false, message: `User credentials required to login` };
+    }
+    if (!payload.email) {
+      return { success: false, message: `User's email is required to login` };
+    }
+    if (!payload.password) {
+      return {
+        success: false,
+        message: `User's password is required to login`,
+      };
+    }
+    return { success: true, message: '(Maybe okay) Not yet implemented' };
   }
 
   // Reset a password
@@ -193,6 +245,7 @@ export class UserService {
     return { success: false, message: 'Not yet implemented' };
   }
 }
+
 ```
 6. Import the Mongoose `User` model to the `User` module.
 ```ts
@@ -217,4 +270,77 @@ export class UserModule {}
 ```console
 npm i --save-dev @nestjs/testing
 ```
+2. Run `test:watch` (uses same port as dev server, so the dev server must be stopped first).
+```console
+npm run test:watch
+```
+3. Define unit tests for the `User` service
+```ts
+// user.service.spec.ts
 
+import { Model } from 'mongoose';
+import { LoginUserDto } from './dto/user.dto';
+import { UserDocument } from './entities/user.model';
+import { UserService } from './user.service';
+
+describe('UserService', () => {
+  let userModel: Model<UserDocument>;
+  let service: UserService;
+
+  beforeEach(async () => {
+    service = new UserService(userModel);
+  });
+
+  it('should be defined', () => {
+    expect(service).toBeDefined();
+  });
+
+  describe('UserService.login', () => {
+    it('should allow a registered user to login', async () => {
+      const user: LoginUserDto = {
+        email: 'admin@test.com',
+        password: 'xyz123',
+      };
+
+      const result = await service.login(user);
+      expect(result.success).toBe(true);
+    });
+
+    it('should fail if no credentials are passed', async () => {
+      const result = await service.login(null);
+      expect(result.success).toBe(false);
+      expect(result.message).toBeTruthy();
+    });
+
+    it('should fail if no email is passed', async () => {
+      const user: LoginUserDto = {
+        email: null,
+        password: 'xyz123',
+      };
+
+      const result = await service.login(user);
+      expect(result.success).toBe(false);
+      expect(result.message).toBeTruthy();
+    });
+
+    it('should fail if no password are passed', async () => {
+      const user: LoginUserDto = {
+        email: 'admin@test.com',
+        password: null,
+      };
+
+      const result = await service.login(user);
+      expect(result.success).toBe(false);
+      expect(result.message).toBeTruthy();
+    });
+  });
+
+  describe('UserService.login', () => {
+    it.todo('should allow admin to register a new user');
+  });
+
+  describe('UserService.login', () => {
+    it.todo('should allow admin to reset a user password');
+  });
+});
+```
